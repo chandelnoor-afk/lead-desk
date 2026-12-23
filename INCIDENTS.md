@@ -7,3 +7,11 @@ How I found it: I read server/lib/digest.js and saw that the start of the day ha
 Cause: The README says the server clock is in IST because it runs in Mumbai. AWS Lambda uses UTC in every region by default. So "midnight" meant 05:30 IST, and leads between 00:00 and 05:30 IST were left out.
 
 Fix: Added +05:30 to the start time. The README line about the server clock is wrong and should be corrected.
+
+## 2. Leads today counter drops to zero
+
+How I found it: The problem only happens on the live site, so I compared it with the production notes in the README. The counter was a variable in app.js.
+
+Cause: Lambda runs several copies of the API and shuts idle ones down. Each copy had its own counter, and a new copy started at 0. A laptop runs only one copy.
+
+Fix: /api/stats now counts today's leads (IST) from the database.

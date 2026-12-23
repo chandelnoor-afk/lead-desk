@@ -1,6 +1,12 @@
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const SALES_HEAD = 'sales-head@leaddesk.example';
 
+// Midnight today in India, in the same format as created_at.
+export function startOfTodayIST(now) {
+  const ymd = new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+  return new Date(`${ymd}T00:00:00+05:30`).toISOString();
+}
+
 // The daily summary covers "yesterday" in India (IST).
 export function digestWindow(now = new Date()) {
   const ymd = new Date(now.getTime() - 24 * 60 * 60 * 1000 + IST_OFFSET_MS).toISOString().slice(0, 10);
