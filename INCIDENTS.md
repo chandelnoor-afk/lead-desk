@@ -39,3 +39,11 @@ How I found it: The app reads notes.content, so I read the migration that added 
 Cause: 003_notes_content.sql updates rows WHERE content IS NOT NULL. The column was new, so every row was NULL and nothing was copied. The old text is still safe in body.
 
 Fix: Added migration 004 to copy body into content where it is empty. I did not edit 003 because it has already run in production. The seed script also only filled body, so I updated it.
+
+## 6. Duplicate leads and thank-you emails
+
+How I found it: The README says mobile users often tap Send twice. The form already sends a submission_id, but the server never checked it.
+
+Cause: Every request sent an email and inserted a new row. A check-then-insert would not be enough either, because two requests can run at the same time on different copies.
+
+Fix: Added a unique index on submission_id (migration 005). The server saves the lead first and sends the email only if a new row was created. If the email fails, the lead is kept and the error is logged, with no automatic retry.
