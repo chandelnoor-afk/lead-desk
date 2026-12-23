@@ -23,3 +23,11 @@ How I found it: I read the GET /api/leads route and counted the queries.
 Cause: After loading the leads, it ran one query per lead for the owner name and one for the note count. With 400 leads that is several hundred queries. At 10 ms each it takes several seconds.
 
 Fix: Replaced them with one query using LEFT JOIN and GROUP BY.
+
+## 4. Sales manager can see Accounts leads
+
+How I found it: I checked server/lib/access.js against the rules written in its own comment, then checked every route that reads a lead.
+
+Cause: Managers got the same filter as admins (everything). Also, opening a lead or adding a note by id did not check access at all.
+
+Fix: Managers are now filtered by team. Both id routes use the same rule and return 404 for leads the user cannot see.
