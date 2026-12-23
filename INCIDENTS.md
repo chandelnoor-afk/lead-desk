@@ -15,3 +15,11 @@ How I found it: The problem only happens on the live site, so I compared it with
 Cause: Lambda runs several copies of the API and shuts idle ones down. Each copy had its own counter, and a new copy started at 0. A laptop runs only one copy.
 
 Fix: /api/stats now counts today's leads (IST) from the database.
+
+## 3. Leads list is slow
+
+How I found it: I read the GET /api/leads route and counted the queries.
+
+Cause: After loading the leads, it ran one query per lead for the owner name and one for the note count. With 400 leads that is several hundred queries. At 10 ms each it takes several seconds.
+
+Fix: Replaced them with one query using LEFT JOIN and GROUP BY.
