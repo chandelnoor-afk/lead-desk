@@ -31,3 +31,11 @@ How I found it: I checked server/lib/access.js against the rules written in its 
 Cause: Managers got the same filter as admins (everything). Also, opening a lead or adding a note by id did not check access at all.
 
 Fix: Managers are now filtered by team. Both id routes use the same rule and return 404 for leads the user cannot see.
+
+## 5. Notes are empty after the migration
+
+How I found it: The app reads notes.content, so I read the migration that added that column.
+
+Cause: 003_notes_content.sql updates rows WHERE content IS NOT NULL. The column was new, so every row was NULL and nothing was copied. The old text is still safe in body.
+
+Fix: Added migration 004 to copy body into content where it is empty. I did not edit 003 because it has already run in production. The seed script also only filled body, so I updated it.
