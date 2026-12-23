@@ -47,3 +47,9 @@ How I found it: The README says mobile users often tap Send twice. The form alre
 Cause: Every request sent an email and inserted a new row. A check-then-insert would not be enough either, because two requests can run at the same time on different copies.
 
 Fix: Added a unique index on submission_id (migration 005). The server saves the lead first and sends the email only if a new row was created. If the email fails, the lead is kept and the error is logged, with no automatic retry.
+
+## Other things I noticed, not changed
+
+- The app trusts the x-user-id header, so anyone can act as any user. It needs a real login.
+- POST /api/internal/digest has no authentication and returns lead names and emails. The scheduler and the API should share a secret.
+- npm test failed on Node 22 before any change, because of `node --test test/`. I changed it to `node --test test/*.test.js`.
